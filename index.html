@@ -3,20 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <title>Abriendo Obsidian...</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; margin-top: 50px; }
+    .btn { display: inline-block; padding: 12px 24px; background: #7c3aed; color: white; text-decoration: none; border-radius: 6px; font-weight: bold; margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <p id="mensaje">Redirigiendo a Obsidian...</p>
+  <a id="boton" class="btn" href="#">Abrir nota manualmente</a>
+
   <script>
     const params = new URLSearchParams(window.location.search);
     const vault = params.get('vault');
     const file = params.get('file');
+    const mensaje = document.getElementById('mensaje');
+    const boton = document.getElementById('boton');
 
     if (vault && file) {
       const obsidianUri = `obsidian://open?vault=${encodeURIComponent(vault)}&file=${encodeURIComponent(file)}`;
-      window.location.replace(obsidianUri);
-    } else if (params.get('uri')) {
-      window.location.replace(params.get('uri'));
+      boton.href = obsidianUri;
+      mensaje.textContent = `Intentando abrir "${file}" en la bóveda "${vault}"...`;
+      window.location.href = obsidianUri;
+    } else {
+      mensaje.textContent = 'Error: Faltan los parámetros "vault" o "file" en el enlace.';
+      boton.style.display = 'none';
     }
   </script>
-</head>
-<body>
-  <p>Redirigiendo a Obsidian... Si no se abre, revisa que la aplicación esté instalada.</p>
 </body>
 </html>
