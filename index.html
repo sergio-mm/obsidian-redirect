@@ -4,13 +4,15 @@
   <meta charset="UTF-8">
   <title>Abriendo Obsidian...</title>
   <style>
-    body { font-family: sans-serif; text-align: center; margin-top: 50px; }
+    body { font-family: sans-serif; text-align: center; margin-top: 50px; color: #333; }
     .btn { display: inline-block; padding: 12px 24px; background: #7c3aed; color: white; text-decoration: none; border-radius: 6px; font-weight: bold; margin-top: 15px; }
+    #estado-cierre { margin-top: 20px; font-size: 0.9em; color: #666; }
   </style>
 </head>
 <body>
   <p id="mensaje">Redirigiendo a Obsidian...</p>
   <a id="boton" class="btn" href="#">Abrir nota manualmente</a>
+  <p id="estado-cierre"></p>
 
   <script>
     const params = new URLSearchParams(window.location.search);
@@ -18,12 +20,31 @@
     const file = params.get('file');
     const mensaje = document.getElementById('mensaje');
     const boton = document.getElementById('boton');
+    const estadoCierre = document.getElementById('estado-cierre');
+
+    // Tiempo en segundos antes de intentar cerrar la pestaña (puedes cambiarlo a 60)
+    let segundos = 10;
 
     if (vault && file) {
       const obsidianUri = `obsidian://open?vault=${encodeURIComponent(vault)}&file=${encodeURIComponent(file)}`;
       boton.href = obsidianUri;
-      mensaje.textContent = `Intentando abrir "${file}" en la bóveda "${vault}"...`;
+      mensaje.textContent = `Abriendo "${file}" en la bóveda "${vault}"...`;
       window.location.href = obsidianUri;
+
+      estadoCierre.textContent = `Esta pestaña se cerrará en ${segundos} segundos...`;
+
+      const intervalo = setInterval(() => {
+        segundos--;
+        if (segundos > 0) {
+          estadoCierre.textContent = `Esta pestaña se cerrará en ${segundos} segundos...`;
+        } else {
+          clearInterval(intervalo);
+          window.close();
+          // Si el navegador bloquea el cierre automático, mostramos este aviso:
+          estadoCierre.textContent = 'Ya puedes cerrar esta pestaña (el navegador bloqueó el cierre automático).';
+        }
+      }, 1000);
+
     } else {
       mensaje.textContent = 'Error: Faltan los parámetros "vault" o "file" en el enlace.';
       boton.style.display = 'none';
