@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Abriendo Obsidian...</title>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const vault = params.get('vault');
+    const file = params.get('file');
+
+    if (vault && file) {
+      const obsidianUri = `obsidian://open?vault=${encodeURIComponent(vault)}&file=${encodeURIComponent(file)}`;
+      window.location.replace(obsidianUri);
+    } else if (params.get('uri')) {
+      window.location.replace(params.get('uri'));
+    }
+  </script>
+</head>
+<body>
+  <p>Redirigiendo a Obsidian... Si no se abre, revisa que la aplicación esté instalada.</p>
+</body>
+</html>
